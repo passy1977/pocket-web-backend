@@ -1,8 +1,13 @@
 
 use crate::{models::data_transport::DataTransport, rest::rest_controller::RestController};
 use actix_multipart::Multipart;
-use actix_web::{web, Responder, HttpRequest};
+use actix_web::{web, HttpRequest, HttpResponse, Responder};
 
+
+/// Liveness probe used by the container healthcheck.
+pub async fn health() -> impl Responder {
+    HttpResponse::Ok().finish()
+}
 
 pub async fn hello(session_id: web::Path<String>) -> impl Responder {
     RestController::share().hello(session_id)
@@ -66,7 +71,7 @@ pub mod server {
     #[cfg(debug_assertions)]
     use super::debug;
     
-    use super::{field_detail, group_detail, hello, login, home, registration, data, change_passwd, import_data, logout};
+    use super::{field_detail, group_detail, health, hello, login, home, registration, data, change_passwd, import_data, logout};
     use actix_files as fs;
     use actix_web::{web, App, HttpServer};
     use std::io;
@@ -82,8 +87,9 @@ pub mod server {
 
         HttpServer::new(move || {
             let app = App::new()
-                .wrap(Logger::default())
+                .wrap(Logger::default().exclude("/health"))
                 .wrap(configure_cors())
+                .route("/health", web::get().to(health))
                 .route("/v5/pocket/hello/{session_id}", web::get().to(hello))
                 .route("/v5/pocket/login", web::post().to(login))
                 .route("/v5/pocket/registration", web::post().to(registration))

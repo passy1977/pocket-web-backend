@@ -276,6 +276,12 @@ Content-Type: application/json
 
 ### System Endpoints
 
+#### Health
+```http
+GET /health
+```
+Returns `200` with an empty body. Used by the container healthcheck and excluded from the access log.
+
 #### Heartbeat
 ```http
 GET /v5/pocket/heartbeat/{session_id}
