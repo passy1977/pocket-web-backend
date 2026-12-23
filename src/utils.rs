@@ -170,12 +170,13 @@ pub(crate) fn configure_cors() -> actix_cors::Cors {
             .allowed_headers(CORS_ALLOWED_HEADERS.to_vec())
             .max_age(CORS_MAX_AGE);
 
-        if !PRINT_ONCE.swap(true, Ordering::SeqCst) {
-            for origin in &allowed_origins {
-                cors = cors.allowed_origin(origin.as_str());
+        // Called once per worker: register origins every time, print them only once
+        let print_origins = !PRINT_ONCE.swap(true, Ordering::SeqCst);
+        for origin in &allowed_origins {
+            cors = cors.allowed_origin(origin.as_str());
 
+            if print_origins {
                 println!("CORS allowed origin: {}", origin);
-
             }
         }
     } else {
